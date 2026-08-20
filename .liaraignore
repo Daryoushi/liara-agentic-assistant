@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.gitignore
+.env*.local
+.vscode
+.idea
+*.log
+README.md
+scripts

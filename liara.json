@@ -1,0 +1,12 @@
+{
+  "app": "liara-agentic-docs",
+  "port": 3000,
+  "platform": "node",
+  "node": {
+    "version": "20"
+  },
+  "build": {
+    "location": "iran"
+  },
+  "disks": []
+}
