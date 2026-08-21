@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { User, Sparkles, Check, Settings2, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { User, Sparkles, Check, Settings2, X, Trash2 } from 'lucide-react';
 import { UserProfile } from '@/lib/ai/personalization';
 
 interface UserProfileModalProps {
@@ -32,12 +32,52 @@ export function UserProfileModal({
 }: UserProfileModalProps) {
   const [formData, setFormData] = useState<UserProfile>(profile);
 
+  useEffect(() => {
+    setFormData(profile);
+  }, [profile, isOpen]);
+
   if (!isOpen) return null;
 
   const handleSave = () => {
     onSaveProfile(formData);
     onClose();
   };
+
+  const handleClear = () => {
+    setFormData({});
+    onSaveProfile({});
+    onClose();
+  };
+
+  const toggleFramework = (fw: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      framework: prev.framework === fw ? undefined : fw,
+    }));
+  };
+
+  const toggleDatabase = (db: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      database: prev.database === db ? undefined : db,
+    }));
+  };
+
+  const toggleExperience = (lvl: 'beginner' | 'intermediate' | 'expert') => {
+    setFormData((prev) => ({
+      ...prev,
+      experienceLevel: prev.experienceLevel === lvl ? undefined : lvl,
+    }));
+  };
+
+  const toggleDeployment = (method: 'cli' | 'console' | 'dockerfile') => {
+    setFormData((prev) => ({
+      ...prev,
+      deploymentMethod: prev.deploymentMethod === method ? undefined : method,
+    }));
+  };
+
+  const hasAnySelection = Object.values(formData).some((v) => v !== undefined && v !== '');
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -51,7 +91,7 @@ export function UserProfileModal({
             <div>
               <h3 className="font-bold text-sm">پروفایل شخصی‌سازی کاربر</h3>
               <p className="text-[11px] text-muted-foreground">
-                اطلاعات استک شما به ایجنت کمک می‌کند پاسخ‌ها را اختصاصی تولید کند.
+                اطلاعات استک به ایجنت کمک می‌کند پاسخ‌ها را اختصاصی تولید کند (کلیک مجدد برای لغو انتخاب)
               </p>
             </div>
           </div>
@@ -75,10 +115,10 @@ export function UserProfileModal({
                 <button
                   key={fw}
                   type="button"
-                  onClick={() => setFormData({ ...formData, framework: fw })}
+                  onClick={() => toggleFramework(fw)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                     formData.framework === fw
-                      ? 'bg-primary text-primary-foreground border-primary'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                       : 'bg-muted/40 border-border hover:bg-muted text-foreground'
                   }`}
                 >
@@ -98,10 +138,10 @@ export function UserProfileModal({
                 <button
                   key={db}
                   type="button"
-                  onClick={() => setFormData({ ...formData, database: db })}
+                  onClick={() => toggleDatabase(db)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                     formData.database === db
-                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                       : 'bg-muted/40 border-border hover:bg-muted text-foreground'
                   }`}
                 >
@@ -121,10 +161,10 @@ export function UserProfileModal({
                 <button
                   key={lvl.id}
                   type="button"
-                  onClick={() => setFormData({ ...formData, experienceLevel: lvl.id })}
+                  onClick={() => toggleExperience(lvl.id)}
                   className={`w-full text-right p-2.5 rounded-lg border text-xs font-medium transition-all flex items-center justify-between ${
                     formData.experienceLevel === lvl.id
-                      ? 'bg-primary/10 border-primary text-primary'
+                      ? 'bg-primary/10 border-primary text-primary shadow-sm'
                       : 'bg-muted/30 border-border hover:bg-muted text-foreground'
                   }`}
                 >
@@ -145,10 +185,10 @@ export function UserProfileModal({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => setFormData({ ...formData, deploymentMethod: m.id })}
+                  onClick={() => toggleDeployment(m.id)}
                   className={`p-2 rounded-lg border text-[11px] font-medium transition-all text-center ${
                     formData.deploymentMethod === m.id
-                      ? 'bg-primary text-primary-foreground border-primary'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                       : 'bg-muted/40 border-border hover:bg-muted text-foreground'
                   }`}
                 >
@@ -160,19 +200,33 @@ export function UserProfileModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 p-4 border-t border-border bg-muted/20">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs border border-border hover:bg-muted transition-colors"
-          >
-            انصراف
-          </button>
-          <button
-            onClick={handleSave}
-            className="px-4 py-2 rounded-xl text-xs bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-bold shadow-sm"
-          >
-            ذخیره پروفایل
-          </button>
+        <div className="flex items-center justify-between p-4 border-t border-border bg-muted/20">
+          <div>
+            {hasAnySelection && (
+              <button
+                onClick={handleClear}
+                className="flex items-center gap-1 text-xs text-destructive hover:bg-destructive/10 px-3 py-1.5 rounded-xl border border-destructive/30 transition-colors"
+                title="پاک کردن و بازگشت به حالت عمومی"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>حذف شخصی‌سازی</span>
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl text-xs border border-border hover:bg-muted transition-colors"
+            >
+              انصراف
+            </button>
+            <button
+              onClick={handleSave}
+              className="px-4 py-2 rounded-xl text-xs bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-bold shadow-sm"
+            >
+              ذخیره پروفایل
+            </button>
+          </div>
         </div>
       </div>
     </div>

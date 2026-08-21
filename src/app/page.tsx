@@ -45,6 +45,20 @@ export default function Home() {
     }
   }, []);
 
+  const handleSaveProfile = (newProfile: UserProfile) => {
+    setUserProfile(newProfile);
+    try {
+      const hasAny = Object.values(newProfile).some((v) => v !== undefined && v !== '');
+      if (hasAny) {
+        localStorage.setItem('liara_user_profile', JSON.stringify(newProfile));
+      } else {
+        localStorage.removeItem('liara_user_profile');
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const handleUpdateProfile = (newProfile: UserProfile) => {
     setUserProfile((prev) => {
       const merged = { ...prev, ...newProfile };
@@ -124,7 +138,7 @@ export default function Home() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         profile={userProfile}
-        onSaveProfile={handleUpdateProfile}
+        onSaveProfile={handleSaveProfile}
       />
 
       <ConfigGeneratorModal
